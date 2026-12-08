@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PitchPulse — Football Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⚽</div>
+        <div>
+          <h1>PitchPulse</h1>
+          <span>Club &amp; League Manager</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <button class="nav-btn active" data-tab="dashboard">
+          <span class="nav-icon">📊</span> Dashboard
+        </button>
+        <button class="nav-btn" data-tab="teams">
+          <span class="nav-icon">🛡️</span> Teams
+        </button>
+        <button class="nav-btn" data-tab="players">
+          <span class="nav-icon">👟</span> Players
+        </button>
+        <button class="nav-btn" data-tab="matches">
+          <span class="nav-icon">🏟️</span> Matches &amp; Results
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="resetDemoBtn" class="btn-outline" title="Restore sample league data">
+          ↻ Reset Demo Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">League Dashboard</h2>
+          <p id="pageSubtitle" class="subtitle">Live standings, club overview, and recent fixtures</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="season-badge">Season 2026/27</span>
+        </div>
+      </header>
+
+      <!-- DASHBOARD TAB -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Registered Clubs</span>
+            <strong id="kpiTeams" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Active Players</span>
+            <strong id="kpiPlayers" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Matches Played</span>
+            <strong id="kpiPlayed" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Goals Scored</span>
+            <strong id="kpiGoals" class="kpi-value">0</strong>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Standings Table -->
+          <div class="card">
+            <div class="card-header">
+              <h3>League Standings</h3>
+              <span class="badge">3 pts Win · 1 pt Draw</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Club</th>
+                    <th>MP</th>
+                    <th>W</th>
+                    <th>D</th>
+                    <th>L</th>
+                    <th>GF</th>
+                    <th>GA</th>
+                    <th>GD</th>
+                    <th>Pts</th>
+                  </tr>
+                </thead>
+                <tbody id="standingsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Top Scorers & Recent Fixtures -->
+          <div class="side-stack">
+            <div class="card">
+              <div class="card-header">
+                <h3>Golden Boot Race</h3>
+              </div>
+              <ul id="topScorersList" class="ranking-list"></ul>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Latest Matches</h3>
+              </div>
+              <div id="recentMatchesList" class="mini-fixtures"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEAMS TAB -->
+      <section id="tab-teams" class="tab-panel">
+        <div class="split-layout">
+          <div class="card form-card">
+            <h3>Register New Team</h3>
+            <form id="teamForm">
+              <div class="form-group">
+                <label for="teamName">Club Name</label>
+                <input type="text" id="teamName" placeholder="e.g., Kathmandu United FC" required />
+              </div>
+              <div class="form-group">
+                <label for="teamCoach">Head Coach</label>
+                <input type="text" id="teamCoach" placeholder="e.g., Ramesh Maharjan" required />
+              </div>
+              <div class="form-group">
+                <label for="teamStadium">Home Stadium</label>
+                <input type="text" id="teamStadium" placeholder="e.g., Dasharath Stadium" required />
+              </div>
+              <div class="form-group">
+                <label for="teamColor">Club Primary Color</label>
+                <input type="color" id="teamColor" value="#16a34a" />
+              </div>
+              <button type="submit" class="btn-primary">+ Add Team</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Registered Teams</h3>
+              <input type="search" id="teamSearch" class="search-input" placeholder="Search teams or coaches..." />
+            </div>
+            <div id="teamsGrid" class="teams-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PLAYERS TAB -->
+      <section id="tab-players" class="tab-panel">
+        <div class="split-layout">
+          <div class="card form-card">
+            <h3>Sign Player</h3>
+            <form id="playerForm">
+              <div class="form-group">
+                <label for="playerName">Player Full Name</label>
+                <input type="text" id="playerName" placeholder="e.g., Kiran Chemjong" required />
+              </div>
+              <div class="form-group">
+                <label for="playerTeam">Assigned Club</label>
+                <select id="playerTeam" required></select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="playerPosition">Position</label>
+                  <select id="playerPosition" required>
+                    <option value="Forward">Forward (FW)</option>
+                    <option value="Midfielder">Midfielder (MF)</option>
+                    <option value="Defender">Defender (DF)</option>
+                    <option value="Goalkeeper">Goalkeeper (GK)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="playerNumber">Jersey #</label>
+                  <input type="number" id="playerNumber" min="1" max="99" value="10" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="playerAge">Age</label>
+                  <input type="number" id="playerAge" min="15" max="45" value="23" required />
+                </div>
+                <div class="form-group">
+                  <label for="playerGoals">Season Goals</label>
+                  <input type="number" id="playerGoals" min="0" max="100" value="0" required />
+                </div>
+              </div>
+              <button type="submit" class="btn-primary">+ Register Player</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Squad Directory</h3>
+              <div class="filter-bar">
+                <select id="filterTeam" class="filter-select">
+                  <option value="ALL">All Clubs</option>
+                </select>
+                <select id="filterPosition" class="filter-select">
+                  <option value="ALL">All Positions</option>
+                  <option value="Forward">Forward</option>
+                  <option value="Midfielder">Midfielder</option>
+                  <option value="Defender">Defender</option>
+                  <option value="Goalkeeper">Goalkeeper</option>
+                </select>
+                <input type="search" id="playerSearch" class="search-input" placeholder="Search player..." />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Player</th>
+                    <th>Club</th>
+                    <th>Position</th>
+                    <th>Age</th>
+                    <th>Goals</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="playersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MATCHES TAB -->
+      <section id="tab-matches" class="tab-panel">
+        <div class="split-layout">
+          <div class="card form-card">
+            <h3>Schedule Fixture</h3>
+            <form id="matchForm">
+              <div class="form-group">
+                <label for="homeTeamSelect">Home Team</label>
+                <select id="homeTeamSelect" required></select>
+              </div>
+              <div class="form-group">
+                <label for="awayTeamSelect">Away Team</label>
+                <select id="awayTeamSelect" required></select>
+              </div>
+              <div class="form-group">
+                <label for="matchDate">Match Date</label>
+                <input type="date" id="matchDate" required />
+              </div>
+              <div class="form-group">
+                <label for="matchVenue">Venue</label>
+                <input type="text" id="matchVenue" placeholder="Auto-filled or custom venue" required />
+              </div>
+              <p id="matchFormError" class="error-msg" hidden></p>
+              <button type="submit" class="btn-primary">+ Schedule Match</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Fixtures &amp; Match Results</h3>
+              <select id="matchStatusFilter" class="filter-select">
+                <option value="ALL">All Matches</option>
+                <option value="Scheduled">Upcoming Fixtures</option>
+                <option value="Completed">Completed Results</option>
+              </select>
+            </div>
+            <div id="matchesList" class="matches-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Score Recording Modal -->
+  <div id="scoreModal" class="modal-backdrop" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Record Final Score</h3>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="scoreForm">
+        <input type="hidden" id="modalMatchId" />
+        <div class="scoreboard-inputs">
+          <div class="score-team">
+            <label id="modalHomeLabel" for="modalHomeScore">Home</label>
+            <input type="number" id="modalHomeScore" min="0" max="30" required />
+          </div>
+          <span class="vs-divider">VS</span>
+          <div class="score-team">
+            <label id="modalAwayLabel" for="modalAwayScore">Away</label>
+            <input type="number" id="modalAwayScore" min="0" max="30" required />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelModalBtn" class="btn-outline">Cancel</button>
+          <button type="submit" class="btn-primary">Save Result</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
